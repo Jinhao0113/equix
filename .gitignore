@@ -1,0 +1,7 @@
+ui/node_modules/
+ui/dist/
+native/build/
+native/vendor/
+dist/
+*.log
+*.tmp

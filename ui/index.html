@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Equix 公式编辑器</title>
+  </head>
+  <body>
+    <div id="app" class="equix-shell">
+      <header class="equix-header">
+        <div class="equix-brand">
+          <span class="equix-logo">∑</span>
+          <span class="equix-title">Equix</span>
+          <span id="host-badge" class="equix-badge">Word</span>
+        </div>
+        <div class="equix-header-right">
+          <div id="mode-indicator" class="equix-subtitle">公式编辑器</div>
+          <button id="btn-lang" type="button" class="lang-btn" title="Switch language / 切换语言">EN</button>
+        </div>
+      </header>
+
+      <!-- EQUATION EDITOR VIEW -->
+      <section id="view-equation" class="equix-view">
+        <nav id="palette-tabs" class="palette-tabs" role="tablist"></nav>
+        <div id="palette-grid" class="palette-grid"></div>
+
+        <div class="editor-stage">
+          <label id="lbl-visual-editor" class="field-label">可视化编辑 (WYSIWYG)</label>
+          <div id="mathfield-host" class="mathfield-host"></div>
+        </div>
+
+        <div class="latex-stage">
+          <div class="latex-label-row">
+            <label id="lbl-latex-source" for="latex-input" class="field-label">LaTeX 源码</label>
+            <span id="status-msg" class="status-msg"></span>
+          </div>
+          <textarea
+            id="latex-input"
+            class="latex-input"
+            rows="3"
+            spellcheck="false"
+            placeholder="例如：\int_{0}^{\infty} e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}"
+          ></textarea>
+        </div>
+
+        <!-- Word controls -->
+        <div id="controls-word" class="options-bar">
+          <label class="opt-item">
+            <span id="lbl-word-mode">排版</span>
+            <select id="word-mode">
+              <option id="opt-inline" value="inline">行内公式</option>
+              <option id="opt-display" value="display">居中公式</option>
+              <option id="opt-right-num" value="right-numbered">右编号 (1)</option>
+              <option id="opt-left-num" value="left-numbered">左编号 (1)</option>
+            </select>
+          </label>
+          <label class="opt-item opt-check">
+            <input id="word-chapter" type="checkbox" />
+            <span id="lbl-word-chapter">章节前缀</span>
+          </label>
+          <label class="opt-item">
+            <span id="lbl-word-font">字体</span>
+            <select id="word-font">
+              <option value="Cambria Math">Cambria Math</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Latin Modern Math">Latin Modern Math</option>
+              <option value="STIX Two Math">STIX Two Math</option>
+            </select>
+          </label>
+          <label class="opt-item">
+            <span id="lbl-word-size">字号 (pt)</span>
+            <input id="word-size" type="number" min="6" max="72" step="0.5" value="11" />
+          </label>
+        </div>
+
+        <!-- PowerPoint controls -->
+        <div id="controls-ppt" class="options-bar hidden">
+          <label class="opt-item">
+            <span id="lbl-ppt-format">格式</span>
+            <select id="ppt-format">
+              <option id="opt-omml" value="omml">原生公式 (OMML)</option>
+              <option id="opt-svg" value="svg">矢量 SVG</option>
+              <option id="opt-png" value="png">透明 PNG (600 DPI)</option>
+            </select>
+          </label>
+          <label class="opt-item">
+            <span id="lbl-ppt-font">字体</span>
+            <select id="ppt-font">
+              <option value="Cambria Math">Cambria Math</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Latin Modern Math">Latin Modern Math</option>
+              <option value="STIX Two Math">STIX Two Math</option>
+            </select>
+          </label>
+          <label class="opt-item">
+            <span id="lbl-ppt-size">字号 (pt)</span>
+            <input id="ppt-size" type="number" min="8" max="144" step="1" value="28" />
+          </label>
+          <div class="opt-item color-group">
+            <span id="lbl-ppt-color">颜色</span>
+            <button id="sw-black" type="button" class="swatch" data-color="#000000" style="background:#000000" title="黑色"></button>
+            <button id="sw-white" type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="白色"></button>
+            <button id="sw-blue" type="button" class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="蓝色"></button>
+            <button id="sw-red" type="button" class="swatch" data-color="#b91c1c" style="background:#b91c1c" title="红色"></button>
+            <input id="ppt-color" type="color" value="#000000" title="自定义颜色" />
+          </div>
+        </div>
+
+        <!-- Standalone preview only shown outside WebView2 -->
+        <details id="standalone-preview" class="standalone-preview hidden">
+          <summary id="lbl-standalone-preview">独立预览 (OMML / SVG)</summary>
+          <div id="svg-preview" class="svg-preview"></div>
+          <pre id="omml-preview" class="omml-preview"></pre>
+        </details>
+
+        <footer class="equix-footer">
+          <span id="hint-eq" class="hint-text">Ctrl+Enter：插入 · Esc：取消</span>
+          <div class="btn-group">
+            <button id="btn-cancel" type="button" class="btn btn-secondary">取消</button>
+            <button id="btn-insert" type="button" class="btn btn-primary">插入公式</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- CROSS-REFERENCE VIEW -->
+      <section id="view-crossref" class="equix-view hidden">
+        <div class="dialog-body">
+          <input id="crossref-search" type="search" class="text-input" placeholder="搜索编号公式..." />
+          <div id="crossref-list" class="crossref-list"></div>
+        </div>
+        <footer class="equix-footer">
+          <span id="hint-ref" class="hint-text">插入可点击跳转的 Word REF 交叉引用域</span>
+          <div class="btn-group">
+            <button id="btn-crossref-cancel" type="button" class="btn btn-secondary">取消</button>
+            <button id="btn-crossref-insert" type="button" class="btn btn-primary">插入引用</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- BATCH FORMAT VIEW -->
+      <section id="view-format" class="equix-view hidden">
+        <div class="dialog-body form-grid">
+          <label class="form-row">
+            <span id="lbl-fmt-font">公式字体</span>
+            <select id="fmt-font">
+              <option value="Cambria Math">Cambria Math</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Latin Modern Math">Latin Modern Math</option>
+              <option value="STIX Two Math">STIX Two Math</option>
+            </select>
+          </label>
+          <label class="form-row">
+            <span id="lbl-fmt-size">字号 (pt)</span>
+            <input id="fmt-size" type="number" min="6" max="72" step="0.5" value="11" />
+          </label>
+          <label id="fmt-color-row" class="form-row hidden">
+            <span id="lbl-fmt-color">颜色</span>
+            <input id="fmt-color" type="color" value="#000000" />
+          </label>
+          <label class="form-row">
+            <span id="lbl-fmt-scope">应用范围</span>
+            <select id="fmt-scope">
+              <option id="opt-scope-doc" value="document">整个文档</option>
+              <option id="opt-scope-sel" value="selection">当前选区</option>
+            </select>
+          </label>
+        </div>
+        <footer class="equix-footer">
+          <span id="hint-fmt" class="hint-text">批量更新所选范围的 OMML 公式字体与字号</span>
+          <div class="btn-group">
+            <button id="btn-fmt-cancel" type="button" class="btn btn-secondary">取消</button>
+            <button id="btn-fmt-apply" type="button" class="btn btn-primary">应用格式</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+/**
+ * Character mapping helpers for MathType MTEF v5/v3 encodings.
+ * Maps Unicode / MTCode and common legacy Symbol / MT Extra codepoints to LaTeX.
+ */
+
+export const MTCODE_TO_LATEX: Record<number, string> = {
+  // Lowercase Greek
+  0x03b1: '\\alpha', 0x03b2: '\\beta', 0x03b3: '\\gamma', 0x03b4: '\\delta',
+  0x03b5: '\\varepsilon', 0x03f5: '\\epsilon', 0x03b6: '\\zeta', 0x03b7: '\\eta',
+  0x03b8: '\\theta', 0x03d1: '\\vartheta', 0x03b9: '\\iota', 0x03ba: '\\kappa',
+  0x03bb: '\\lambda', 0x03bc: '\\mu', 0x03bd: '\\nu', 0x03be: '\\xi',
+  0x03c0: '\\pi', 0x03d6: '\\varpi', 0x03c1: '\\rho', 0x03f1: '\\varrho',
+  0x03c3: '\\sigma', 0x03c2: '\\varsigma', 0x03c4: '\\tau', 0x03c5: '\\upsilon',
+  0x03c6: '\\varphi', 0x03d5: '\\phi', 0x03c7: '\\chi', 0x03c8: '\\psi',
+  0x03c9: '\\omega',
+  // Uppercase Greek
+  0x0393: '\\Gamma', 0x0394: '\\Delta', 0x0398: '\\Theta', 0x039b: '\\Lambda',
+  0x039e: '\\Xi', 0x03a0: '\\Pi', 0x03a3: '\\Sigma', 0x03a5: '\\Upsilon',
+  0x03a6: '\\Phi', 0x03a8: '\\Psi', 0x03a9: '\\Omega',
+  // Operators & symbols
+  0x00b1: '\\pm', 0x2213: '\\mp', 0x00d7: '\\times', 0x00f7: '\\div',
+  0x00b7: '\\cdot', 0x22c5: '\\cdot', 0x2212: '-', 0x2217: '\\ast',
+  0x2218: '\\circ', 0x2219: '\\bullet',
+  0x2264: '\\leq', 0x2265: '\\geq', 0x2260: '\\neq', 0x2248: '\\approx',
+  0x2261: '\\equiv', 0x223c: '\\sim', 0x2243: '\\simeq', 0x2245: '\\cong',
+  0x221d: '\\propto', 0x226a: '\\ll', 0x226b: '\\gg',
+  0x2208: '\\in', 0x2209: '\\notin', 0x220b: '\\ni',
+  0x2282: '\\subset', 0x2283: '\\supset', 0x2286: '\\subseteq', 0x2287: '\\supseteq',
+  0x222a: '\\cup', 0x2229: '\\cap', 0x2216: '\\setminus',
+  0x2295: '\\oplus', 0x2297: '\\otimes', 0x2299: '\\odot',
+  0x22a5: '\\perp', 0x2225: '\\parallel', 0x2223: '\\mid',
+  0x221e: '\\infty', 0x2202: '\\partial', 0x2207: '\\nabla',
+  0x2200: '\\forall', 0x2203: '\\exists', 0x2204: '\\nexists',
+  0x2205: '\\emptyset', 0x2300: '\\varnothing',
+  0x00ac: '\\neg', 0x2227: '\\land', 0x2228: '\\lor',
+  0x2234: '\\therefore', 0x2235: '\\because',
+  0x2211: '\\sum', 0x220f: '\\prod', 0x2210: '\\coprod',
+  0x222b: '\\int', 0x222c: '\\iint', 0x222d: '\\iiint',
+  0x222e: '\\oint', 0x222f: '\\oiint', 0x2230: '\\oiiint',
+  0x22c2: '\\bigcap', 0x22c3: '\\bigcup',
+  // Arrows
+  0x2190: '\\leftarrow', 0x2192: '\\rightarrow', 0x2194: '\\leftrightarrow',
+  0x21d0: '\\Leftarrow', 0x21d2: '\\Rightarrow', 0x21d4: '\\Leftrightarrow',
+  0x2191: '\\uparrow', 0x2193: '\\downarrow', 0x21a6: '\\mapsto',
+  // Letterlike
+  0x210f: '\\hbar', 0x2113: '\\ell', 0x211c: '\\Re', 0x2111: '\\Im',
+  0x2135: '\\aleph', 0x2102: '\\mathbb{C}', 0x2115: '\\mathbb{N}',
+  0x211a: '\\mathbb{Q}', 0x211d: '\\mathbb{R}', 0x2124: '\\mathbb{Z}',
+  // Dots & primes
+  0x2026: '\\ldots', 0x22ef: '\\cdots', 0x22ee: '\\vdots', 0x22f1: '\\ddots',
+  0x2032: "'", 0x2033: "''",
+  // Spaces
+  0xef01: '', // zero-width / alignment
+  0xef02: '\\,', 0xef03: '\\,', 0xef04: '\\;', 0xef05: '\\quad',
+  // Fences
+  0x2329: '\\langle', 0x232a: '\\rangle', 0x27e8: '\\langle', 0x27e9: '\\rangle',
+  0x2308: '\\lceil', 0x2309: '\\rceil', 0x230a: '\\lfloor', 0x230b: '\\rfloor',
+  0x2016: '\\|',
+  // Escaped ASCII specials
+  0x007b: '\\{', 0x007d: '\\}', 0x0025: '\\%', 0x0023: '\\#', 0x005f: '\\_',
+  0x0026: '\\&', 0x0024: '\\$',
+  // Private-use MT Extra fallback codes commonly seen in legacy MathType 5/6
+  0xeb01: '\\ldots',
+  0xec01: '\\cdots',
+  0xed01: '\\vdots',
+  0xee01: '\\ddots',
+};
+
+/**
+ * Legacy Adobe Symbol font 8-bit mapping (when only font char8 is present).
+ */
+export const SYMBOL_CHAR8_TO_MTCODE: Record<number, number> = {
+  0x41: 0x0391, 0x42: 0x0392, 0x43: 0x03a7, 0x44: 0x0394, 0x45: 0x0395,
+  0x46: 0x03a6, 0x47: 0x0393, 0x48: 0x0397, 0x49: 0x0399, 0x4b: 0x039a,
+  0x4c: 0x039b, 0x4d: 0x039c, 0x4e: 0x039d, 0x4f: 0x039f, 0x50: 0x03a0,
+  0x51: 0x0398, 0x52: 0x03a1, 0x53: 0x03a3, 0x54: 0x03a4, 0x55: 0x03a5,
+  0x57: 0x03a9, 0x58: 0x039e, 0x59: 0x03a8, 0x5a: 0x0396,
+  0x61: 0x03b1, 0x62: 0x03b2, 0x63: 0x03c7, 0x64: 0x03b4, 0x65: 0x03b5,
+  0x66: 0x03c6, 0x67: 0x03b3, 0x68: 0x03b7, 0x69: 0x03b9, 0x6a: 0x03d5,
+  0x6b: 0x03ba, 0x6c: 0x03bb, 0x6d: 0x03bc, 0x6e: 0x03bd, 0x6f: 0x03bf,
+  0x70: 0x03c0, 0x71: 0x03b8, 0x72: 0x03c1, 0x73: 0x03c3, 0x74: 0x03c4,
+  0x75: 0x03c5, 0x76: 0x03d6, 0x77: 0x03c9, 0x78: 0x03be, 0x79: 0x03c8,
+  0x7a: 0x03b6,
+  0xa3: 0x2264, 0xa5: 0x221e, 0xb1: 0x00b1, 0xb3: 0x2265, 0xb4: 0x00d7,
+  0xb5: 0x221d, 0xb6: 0x2202, 0xb8: 0x00f7, 0xb9: 0x2260, 0xba: 0x2261,
+  0xbb: 0x2248, 0xd1: 0x2207, 0xd7: 0x22c5, 0xce: 0x2208, 0xcf: 0x2209,
+  0xcc: 0x2282, 0xcd: 0x2286, 0xc8: 0x222a, 0xc7: 0x2229, 0xd6: 0x221a,
+  0xe5: 0x2211, 0xd5: 0x220f, 0xf2: 0x222b,
+};
+
+/**
+ * Legacy MT Extra 8-bit mapping.
+ */
+export const MT_EXTRA_CHAR8_TO_LATEX: Record<number, string> = {
+  0x43: '\\cdots',
+  0x4c: '\\ldots',
+  0x4d: '\\vdots',
+  0x4e: '\\ddots',
+  0x68: '\\hbar',
+  0x6c: '\\ell',
+  0x70: '\\partial',
+  0x71: '\\mapsto',
+  0x78: '\\vec{}',
+};
+
+export function mtcodeToLatex(mtcode: number, typeface = 0, char8 = -1): string {
+  // Handle explicit MTCode first
+  if (mtcode > 0) {
+    if (Object.prototype.hasOwnProperty.call(MTCODE_TO_LATEX, mtcode)) {
+      return MTCODE_TO_LATEX[mtcode];
+    }
+    if (mtcode >= 0x20 && mtcode <= 0x7e) {
+      return String.fromCharCode(mtcode);
+    }
+    // Check if it's in Unicode BMP printable range (skip private-use unless mapped)
+    if (mtcode < 0xe000 || mtcode > 0xf8ff) {
+      return String.fromCodePoint(mtcode);
+    }
+  }
+
+  // Fallback for legacy 8-bit font-encoded characters
+  if (char8 >= 0) {
+    if (typeface === 4 || typeface === 6) {
+      // Symbol / Greek typeface
+      const mapped = SYMBOL_CHAR8_TO_MTCODE[char8];
+      if (mapped && Object.prototype.hasOwnProperty.call(MTCODE_TO_LATEX, mapped)) {
+        return MTCODE_TO_LATEX[mapped];
+      }
+    }
+    if (typeface === 8 || typeface === 11) {
+      // MT Extra
+      if (Object.prototype.hasOwnProperty.call(MT_EXTRA_CHAR8_TO_LATEX, char8)) {
+        return MT_EXTRA_CHAR8_TO_LATEX[char8];
+      }
+    }
+    if (char8 >= 0x20 && char8 <= 0x7e) {
+      const ch = char8;
+      if (Object.prototype.hasOwnProperty.call(MTCODE_TO_LATEX, ch)) {
+        return MTCODE_TO_LATEX[ch];
+      }
+      return String.fromCharCode(ch);
+    }
+  }
+
+  return '';
+}
