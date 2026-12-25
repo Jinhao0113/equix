@@ -7,7 +7,9 @@ UI_DIR     := $(ROOT_DIR)/ui
 NATIVE_DIR := $(ROOT_DIR)/native
 BUILD_DIR  := $(NATIVE_DIR)/build
 VENDOR_DIR := $(NATIVE_DIR)/vendor/webview2
-DIST_DIR   := $(ROOT_DIR)/dist
+DIST_DIR    := $(ROOT_DIR)/dist
+RELEASE_DIR := $(ROOT_DIR)/release
+VERSION     ?= 0.2.0
 
 WV2_VER    := 1.0.2903.40
 WV2_NUPKG  := $(VENDOR_DIR)/Microsoft.Web.WebView2.$(WV2_VER).nupkg
@@ -43,7 +45,7 @@ NATIVE_SRCS := \
 NATIVE_OBJS := $(patsubst $(NATIVE_DIR)/src/%.c,$(BUILD_DIR)/%.o,$(NATIVE_SRCS))
 TARGET_DLL  := $(BUILD_DIR)/Equix.dll
 
-.PHONY: all vendor ui native test test-ui test-native test-wine dist clean
+.PHONY: all vendor ui native test test-ui test-native test-wine dist installer release clean
 
 all: vendor ui native dist
 
@@ -107,5 +109,31 @@ dist: ui native
 	@cp $(ROOT_DIR)/scripts/uninstall-offix.sh $(DIST_DIR)/scripts/ 2>/dev/null || true
 	@echo "Packaged Equix distribution in $(DIST_DIR)"
 
+PAYLOAD_ZIP := $(BUILD_DIR)/equix_payload.zip
+SETUP_RES   := $(BUILD_DIR)/equix_setup_res.o
+SETUP_EXE   := $(BUILD_DIR)/Equix-Setup-v$(VERSION)-x64.exe
+
+installer: dist
+	@rm -f $(PAYLOAD_ZIP)
+	@cd $(DIST_DIR) && zip -0 -q -r $(PAYLOAD_ZIP) .
+	$(WINDRES) -I $(BUILD_DIR) $(NATIVE_DIR)/installer/equix_setup.rc -o $(SETUP_RES)
+	$(CC) -std=c11 -O2 -Wall -Wextra -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN \
+		-D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 \
+		-DEQUIX_VERSION_W=L\"$(VERSION)\" \
+		-mwindows -municode -static-libgcc \
+		-o $(SETUP_EXE) $(NATIVE_DIR)/installer/equix_setup.c $(SETUP_RES) \
+		-lkernel32 -luser32 -lole32 -ladvapi32 -lshell32 -lshlwapi
+	@echo "Built installer $(SETUP_EXE)"
+
+release: dist installer
+	@rm -rf $(RELEASE_DIR)
+	@mkdir -p $(RELEASE_DIR)
+	@cp $(SETUP_EXE) $(RELEASE_DIR)/Equix-Setup-v$(VERSION)-x64.exe
+	@cd $(DIST_DIR) && zip -9 -q -r $(RELEASE_DIR)/Equix-v$(VERSION)-windows-x64.zip .
+	@tar -czf $(RELEASE_DIR)/Equix-v$(VERSION)-offix-linux.tar.gz -C $(DIST_DIR) .
+	@cd $(RELEASE_DIR) && sha256sum Equix-* > SHA256SUMS.txt
+	@echo "Release artifacts ready in $(RELEASE_DIR):"
+	@ls -lh $(RELEASE_DIR)
+
 clean:
-	rm -rf $(BUILD_DIR) $(UI_DIR)/dist $(DIST_DIR)
+	rm -rf $(BUILD_DIR) $(UI_DIR)/dist $(DIST_DIR) $(RELEASE_DIR)

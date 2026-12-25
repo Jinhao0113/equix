@@ -19,6 +19,15 @@ A modern, 100% offline **native x64 Windows COM Add-in** for **Microsoft Word** 
 | **Word** | Inline / Display / Right-Numbered / Left-Numbered OMML, Edit Selected (OMML or legacy MathType), Chapter Prefix (`STYLEREF 1 \s`), Insert Cross-Reference (`REF`), Update Numbers, Toggle TeX (`Alt+\`), Insert Inline (`Ctrl+Alt+Q`), Batch Format Equations, Convert Selected / All MathType OLE → OMML |
 | **PowerPoint** | Native Editable OMML Equation Box, Inline OMML at text cursor (`Ctrl+Alt+Q`), Edit Selected (any native PowerPoint equation via `Art::GVML` or Equix-tagged image), Toggle TeX (`Alt+\`), Batch Format Equations (font, size, color across current slide or entire presentation), fallback Vector SVG & 600 DPI PNG |
 
+## Download / Release
+
+Pre-built packages are published on [GitHub Releases](https://github.com/Jinhao0113/equix/releases) whenever a `v*` tag is pushed:
+
+- **`Equix-Setup-vX.Y.Z-x64.exe`** — Single-file Windows x64 GUI installer (zero admin required, registers in Word & PowerPoint and Windows Apps & Features). Supports `/S` (silent install) and `/U` (uninstall).
+- **`Equix-vX.Y.Z-windows-x64.zip`** — Portable Windows x64 package (`scripts\install-windows.bat`).
+- **`Equix-vX.Y.Z-offix-linux.tar.gz`** — Linux `offix` package (`./scripts/install-offix.sh`).
+- **`SHA256SUMS.txt`** — SHA-256 checksums for all release assets.
+
 ## Build & Test (on Linux)
 
 ```bash

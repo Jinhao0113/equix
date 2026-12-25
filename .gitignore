@@ -3,5 +3,6 @@ ui/dist/
 native/build/
 native/vendor/
 dist/
+release/
 *.log
 *.tmp
